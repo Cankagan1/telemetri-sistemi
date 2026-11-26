@@ -1,0 +1,28 @@
+# Tek komutla: docker compose up --build
+# 1 sunucu + 3 sensör ayrı konteynerlerde çalışır, sensörler sunucuya
+# "sunucu" adıyla (compose'un iç ağındaki servis adı) bağlanır.
+# Sonuçlar ./cikti klasörüne yazılır.
+services:
+  sunucu:
+    build: .
+    image: telemetri
+    command: ["./sunucu", "--port", "5000", "--sensor-sayisi", "3", "--cikti", "/cikti"]
+    volumes:
+      - ./cikti:/cikti
+
+  sensor1:
+    image: telemetri
+    depends_on: [sunucu]
+    command: ["./sensor", "--host", "sunucu", "--port", "5000", "--id", "1", "--seed", "101", "--aralik-ms", "10", "--gercek", "/cikti/gercek.csv"]
+    volumes:
+      - ./cikti:/cikti
+
+  sensor2:
+    image: telemetri
+    depends_on: [sunucu]
+    command: ["./sensor", "--host", "sunucu", "--port", "5000", "--id", "2", "--seed", "102", "--aralik-ms", "10"]
+
+  sensor3:
+    image: telemetri
+    depends_on: [sunucu]
+    command: ["./sensor", "--host", "sunucu", "--port", "5000", "--id", "3", "--seed", "103", "--aralik-ms", "10"]
